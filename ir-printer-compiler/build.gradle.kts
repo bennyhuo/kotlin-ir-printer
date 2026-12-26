@@ -14,7 +14,7 @@ dependencies {
     compileOnly("org.jetbrains.kotlin:kotlin-compiler-embeddable")
     compileOnly("org.jetbrains.kotlin:kotlin-native-compiler-embeddable")
 
-    implementation("com.bennyhuo.kotlin:kotlin-source-printer:2.4.20-1.3.2") {
+    implementation("com.bennyhuo.kotlin:kotlin-source-printer:2.5.0-1.3.2") {
         exclude("org.jetbrains.kotlin")
     }
 
@@ -23,18 +23,31 @@ dependencies {
 
     testImplementation(kotlin("test-junit"))
     testImplementation("org.jetbrains.kotlin:kotlin-compiler-embeddable")
-    testImplementation("com.bennyhuo.kotlin:kotlin-compile-testing-extensions:2.4.20-1.3.2")
+    testImplementation("com.bennyhuo.kotlin:kotlin-compile-testing-extensions:2.5.0-1.3.2")
 }
 
 kotlin {
-    jvmToolchain(8)
+    jvmToolchain(17)
     compilerOptions {
         freeCompilerArgs.addAll(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-Xmulti-dollar-interpolation"
+            "-opt-in=kotlin.RequiresOptIn"
         )
         jvmTarget.set(JvmTarget.JVM_1_8)
     }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(8)
+}
+
+tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileTestKotlin") {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+tasks.named<JavaCompile>("compileTestJava") {
+    options.release.set(17)
 }
 
 buildConfig {

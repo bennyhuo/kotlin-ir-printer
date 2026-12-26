@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
-import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenExtension
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenSetupTask
 import org.jetbrains.kotlin.gradle.targets.js.ir.ExecutableWasm
 
@@ -105,10 +105,11 @@ class IrPrinterGradlePlugin : KotlinCompilerPluginSupportPlugin {
             target is KotlinJsIrTarget &&
             target.platformType == KotlinPlatformType.wasm
         ) {
-            val binaryenExtension = project.extensions.getByName(BinaryenExtension.EXTENSION_NAME) as BinaryenExtension
-            val binaryenBinDir = binaryenExtension.requireConfigured().executablePath.parentFile.absolutePath
+            // BinaryenExtension is deprecated with error in Kotlin 2.5.0; read executable path via BinaryenEnvSpec.
+            val binaryenEnvSpec = project.extensions.getByType(BinaryenEnvSpec::class.java)
+            val binaryenExecutable = binaryenEnvSpec.executable
             val wasmDisPathLazy = lazy {
-                File(binaryenBinDir, "wasm-dis").absolutePath
+                File(File(binaryenExecutable.get()).parentFile, "wasm-dis").absolutePath
             }
 
             val binaryenSetupTask = project.tasks.withType(BinaryenSetupTask::class.java)
