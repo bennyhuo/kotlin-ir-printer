@@ -8,6 +8,10 @@ dependencies {
     compileOnly(kotlin("gradle-plugin-api"))
     compileOnly(kotlin("stdlib"))
     compileOnly(kotlin("gradle-plugin"))
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation(kotlin("gradle-plugin-api"))
+    testImplementation(kotlin("gradle-plugin"))
 }
 
 buildConfig {
